@@ -15,6 +15,8 @@ TEST_CSV  = DATA_RAW / "test.csv"
 MODEL_PATH   = MODELS_DIR / "gbc_model.pkl"
 SCALER_PATH  = MODELS_DIR / "scaler.pkl"
 COLUMNS_PATH = MODELS_DIR / "train_columns.pkl"
+XAI_MODEL_PATH = MODELS_DIR / "xai_explainer_model.pkl"
+XAI_MODEL_META_PATH = MODELS_DIR / "xai_model_metrics.json"
 
 # ── Columns to drop  (notebook cell 6) ────────────────────────────────────────
 DROP_COLS = [

@@ -11,6 +11,7 @@ import streamlit as st
 
 from src.config import INT_TO_SUBCLASS, TRAIN_CSV
 from src.model import load_model, load_scaler, load_columns
+from src.xai_model import load_xai_model
 from src.preprocessing import prepare_train
 
 st.title("🔍 XAI — Explanation")
@@ -30,7 +31,12 @@ st.divider()
 # ── Load artifacts ─────────────────────────────────────────────────────────────
 @st.cache_resource(show_spinner="Loading model …")
 def load_artifacts():
-    return load_model(), load_scaler(), load_columns()
+    pred_model = load_model()
+    try:
+        explain_model = load_xai_model()
+    except Exception:
+        explain_model = pred_model
+    return pred_model, explain_model, load_scaler(), load_columns()
 
 @st.cache_data(show_spinner="Loading background data for SHAP …")
 def load_background():
@@ -43,7 +49,7 @@ def load_background():
             X_all[c] = 0.0
     return X_all[cols].sample(min(200, len(X_all)), random_state=42)
 
-model, scaler, train_cols = load_artifacts()
+model, explain_model, scaler, train_cols = load_artifacts()
 
 # ── Check optional packages ────────────────────────────────────────────────────
 def pkg_ok(name):
@@ -91,7 +97,7 @@ with tab_shap:
 
         with st.spinner("Computing SHAP values …"):
             X_bg     = load_background()
-            shap_exp = get_shap_explainer(model, X_bg)
+            shap_exp = get_shap_explainer(explain_model, X_bg)
 
             chart = st.radio(
                 "Chart style",
@@ -147,11 +153,11 @@ with tab_lime:
         with st.spinner("Computing LIME explanation (~10 s) …"):
             X_bg      = load_background()
             lime_exp  = get_lime_explainer(X_bg)
-            fig_lime  = lime_figure(lime_exp, model, X, pred_int, num_features=n_feat)
+            fig_lime  = lime_figure(lime_exp, explain_model, X, pred_int, num_features=n_feat)
             st.pyplot(fig_lime, use_container_width=True)
 
         st.markdown("#### Top LIME feature conditions")
-        top_lime = get_top_lime_features(lime_exp, model, X, pred_int, top_n=n_feat)
+        top_lime = get_top_lime_features(lime_exp, explain_model, X, pred_int, top_n=n_feat)
         top_lime["weight"] = top_lime["weight"].round(4)
 
         def _color_lime(val):

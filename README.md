@@ -23,6 +23,7 @@ genetic_disorder_predictor/
 │
 ├── models/                   ← Created by train.py
 │   ├── gbc_model.pkl         ← Trained GradientBoostingClassifier
+│   ├── xai_explainer_model.pkl ← XGBoost/RandomForest model for SHAP+LIME
 │   ├── scaler.pkl            ← Fitted MinMaxScaler
 │   ├── train_columns.pkl     ← Feature column list (inference alignment)
 │   └── metrics.json          ← Val / test accuracy
@@ -41,8 +42,10 @@ genetic_disorder_predictor/
 │   └── 04_about.py           ← Methodology, paper refs, dataset info
 │
 ├── notebooks/
-│   └── Of_Genomes_and_Genetics_with_XAI.ipynb
-│       Original 114 cells + 30 new XAI cells (SHAP + LIME)
+│   ├── Of_Genomes_and_Genetics_with_XAI.ipynb
+│   │   Original 114 cells + 30 new XAI cells (SHAP + LIME)
+│   └── XAI_SHAP_LIME_Training.ipynb
+│       Trains dedicated XAI model (XGBoost → RandomForest fallback)
 │
 ├── assets/
 │   └── style.css
@@ -77,6 +80,8 @@ Test acc: 0.7175
 ```
 
 Artifacts saved to `models/` (~32 MB total).
+
+Training now also exports a dedicated SHAP/LIME explainer model at `models/xai_explainer_model.pkl` while keeping the original GradientBoosting predictor for app predictions.
 
 > **Skip this step** if the `models/` folder already contains the `.pkl` files —
 > they are pre-trained and included in this zip.

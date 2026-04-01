@@ -20,6 +20,7 @@ from src.config import (
     INT_TO_SUBCLASS, GBC_PARAMS, MODELS_DIR,
 )
 from src.preprocessing import prepare_train, scale_columns
+from src.xai_model import train_and_save_xai_model
 
 
 def main():
@@ -66,7 +67,14 @@ def main():
     for f in sorted(MODELS_DIR.iterdir()):
         print(f"  {f.name:35s}  {f.stat().st_size / 1024:.1f} KB")
 
-    print("\nDone!  Run:  streamlit run app.py")
+
+    print("Step 7: Training XAI explainer model (XGBoost/RandomForest) …")
+    xai_res = train_and_save_xai_model(df)
+    print(f"  XAI model algorithm : {xai_res.algorithm}")
+    print(f"  XAI validation acc  : {xai_res.val_accuracy:.4f}")
+    print(f"  XAI test acc        : {xai_res.test_accuracy:.4f}")
+
+    print("Done!  Run:  streamlit run app.py")
 
 
 if __name__ == "__main__":
